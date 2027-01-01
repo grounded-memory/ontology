@@ -1,0 +1,87 @@
+@prefix rec:     <https://w3id.org/grounded-memory/recall#> .
+@prefix eng:     <https://kairose-master.github.io/engram-ontology/ns#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://w3id.org/grounded-memory/recall/shapes> a owl:Ontology ;
+    dcterms:title "SHACL shapes for the Recall Memory extension"@en ;
+    owl:versionInfo "0.1.0" .
+
+rec:RecallEventShape a sh:NodeShape ;
+    sh:targetClass rec:RecallEvent ;
+    sh:property [
+        sh:path rec:recalledSource ;
+        sh:minCount 1 ;
+        sh:or ( [ sh:datatype xsd:string ; sh:minLength 1 ] [ sh:class prov:Entity ] ) ;
+        sh:message "A recall event must name its recalled source, as a prov:Entity or a non-empty string." ;
+    ] ;
+    sh:property [
+        sh:path rec:revisionHash ;
+        sh:minCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+        sh:message "A recall event must record the revision hash of the recalled source." ;
+    ] ;
+    sh:property [
+        sh:path rec:recallReason ;
+        sh:minCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+        sh:message "A recall event must give a recall reason." ;
+    ] ;
+    sh:property [
+        sh:path rec:triggeredAt ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+        sh:message "A recall event must have exactly one xsd:dateTime trigger time." ;
+    ] ;
+    sh:property [
+        sh:path rec:affectedEngram ;
+        sh:minCount 1 ; sh:class eng:Engram ;
+        sh:message "A recall event must name at least one affected eng:Engram." ;
+    ] ;
+    sh:property [
+        sh:path rec:idempotencyKey ;
+        sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+        sh:message "A recall event may have at most one idempotency key, a non-empty string." ;
+    ] ;
+    sh:property [
+        sh:path rec:queuesReverification ;
+        sh:class rec:ReverificationTask ;
+        sh:message "A recall event may only queue rec:ReverificationTask activities." ;
+    ] .
+
+rec:ReverificationTaskShape a sh:NodeShape ;
+    sh:targetClass rec:ReverificationTask ;
+    sh:property [
+        sh:path rec:verifiesEngram ;
+        sh:minCount 1 ; sh:class eng:Engram ;
+        sh:message "A reverification task must name the eng:Engram it verifies." ;
+    ] ;
+    sh:property [
+        sh:path rec:recallStatus ;
+        sh:minCount 1 ;
+        sh:message "A reverification task must have a recall status." ;
+    ] ;
+    sh:property rec:RecallStatusValueShape .
+
+# Any other subject that carries a recall status, such as an engram.
+rec:RecallStatusShape a sh:NodeShape ;
+    sh:targetSubjectsOf rec:recallStatus ;
+    sh:property rec:RecallStatusValueShape .
+
+rec:RecallStatusValueShape a sh:PropertyShape ;
+    sh:path rec:recallStatus ;
+    sh:maxCount 1 ;
+    sh:in ( rec:Active rec:Recalled rec:PendingReverification
+            rec:ReverifiedActive rec:RejectedAfterRecall rec:Superseded ) ;
+    sh:message "There may be only one recall status, and it must be one of the defined rec:RecallStatus individuals." .
+
+rec:RecallOutcomeShape a sh:NodeShape ;
+    sh:targetSubjectsOf rec:resultingRejectedClaim , rec:resultingMigration ;
+    sh:property [
+        sh:path rec:resultingRejectedClaim ; sh:class eng:RejectedClaim ;
+        sh:message "rec:resultingRejectedClaim must point to an eng:RejectedClaim." ;
+    ] ;
+    sh:property [
+        sh:path rec:resultingMigration ; sh:class eng:LazyMigration ;
+        sh:message "rec:resultingMigration must point to an eng:LazyMigration." ;
+    ] .

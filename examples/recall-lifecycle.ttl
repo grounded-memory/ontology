@@ -1,0 +1,68 @@
+@prefix :     <https://w3id.org/grounded-memory/recall/examples/lifecycle#> .
+@prefix rec:  <https://w3id.org/grounded-memory/recall#> .
+@prefix eng:  <https://kairose-master.github.io/engram-ontology/ns#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# SYNTHETIC EXAMPLE. A refund policy is recalled after a correction. One
+# engram derived from it survives reverification and the other is rejected.
+# The graph shows the state after both tasks have finished.
+
+:team a eng:Tenant ; rdfs:label "Example support team (synthetic)" .
+
+# 1. The source and its corrected revision. Raw events are never edited.
+:policy-v1 a eng:RawEvent ; eng:immutable true ; eng:tenant :team ;
+    prov:generatedAtTime "2026-11-02T09:00:00Z"^^xsd:dateTime ;
+    eng:content "Refunds are accepted within 30 days. Gift cards are not refundable." .
+:policy-v2 a eng:RawEvent ; eng:immutable true ; eng:tenant :team ;
+    prov:wasRevisionOf :policy-v1 ;
+    prov:generatedAtTime "2026-12-01T08:30:00Z"^^xsd:dateTime ;
+    eng:content "Refunds are accepted within 14 days. Gift cards are not refundable." .
+
+# 2. Engrams derived from the recalled revision.
+:gift-card-memory a eng:Engram ; eng:tenant :team ;
+    eng:content "Do not refund gift cards." ;
+    eng:strength 0.9 ; eng:status eng:active ; eng:promotedBy :gift-card-gate ;
+    prov:wasDerivedFrom :policy-v1 , :policy-v2 ;   # v2 added by reverification
+    rec:recallStatus rec:ReverifiedActive .
+:refund-window-memory a eng:Engram ; eng:tenant :team ;
+    eng:content "Accept refunds within 30 days." ;
+    eng:strength 0.1 ; eng:status eng:archived ;
+    prov:wasDerivedFrom :policy-v1 ;
+    rec:recallStatus rec:RejectedAfterRecall .
+
+# The Engram shapes require a passed evaluation behind every active engram.
+:gift-card-evaluation a eng:Evaluation ;
+    eng:evaluationOf :gift-card-memory ; eng:evaluationPassed true .
+:gift-card-gate a eng:EvalGate ;
+    eng:gateSubject :gift-card-memory ; eng:usedEvaluation :gift-card-evaluation ;
+    eng:gateDecision eng:promoted .
+
+# 3. The recall. The hash is the SHA-256 of the eng:content of :policy-v1.
+:policy-recall a rec:RecallEvent ;
+    rec:recalledSource :policy-v1 ;
+    rec:revisionHash "sha256:795e6b0435ae1d482cc622032adb3c66e6dd6759e6f390d3fa8d6c676a4a754c" ;
+    rec:recallReason "The refund window was published incorrectly and has been corrected." ;
+    rec:triggeredAt "2026-12-01T09:00:00Z"^^xsd:dateTime ;
+    rec:idempotencyKey "refund-policy-v1-recall" ;
+    rec:affectedEngram :gift-card-memory , :refund-window-memory ;
+    rec:queuesReverification :verify-gift-card , :verify-refund-window .
+
+# 4. Reverification against the corrected revision.
+:verify-gift-card a rec:ReverificationTask ;
+    prov:wasInformedBy :policy-recall ; prov:used :policy-v2 ;
+    rec:verifiesEngram :gift-card-memory ;
+    rec:recallStatus rec:ReverifiedActive .
+:verify-refund-window a rec:ReverificationTask ;
+    prov:wasInformedBy :policy-recall ; prov:used :policy-v2 ;
+    rec:verifiesEngram :refund-window-memory ;
+    rec:recallStatus rec:RejectedAfterRecall ;
+    rec:resultingRejectedClaim :rejected-refund-window .
+
+# 5. The rejected claim is a new node, not the engram itself.
+:rejected-refund-window a eng:RejectedClaim ; eng:tenant :team ;
+    eng:content "Accept refunds within 30 days." ;
+    eng:rejectionReason eng:evidenceNotFound ;
+    prov:wasDerivedFrom :refund-window-memory ;
+    prov:wasGeneratedBy :verify-refund-window .

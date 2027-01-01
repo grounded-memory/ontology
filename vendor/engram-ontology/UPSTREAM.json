@@ -1,0 +1,22 @@
+{
+  "repository": "Kairose-master/engram-ontology",
+  "url": "https://github.com/Kairose-master/engram-ontology",
+  "version": "0.2.0",
+  "commit": "605c7da5aa186f157833ee88f2a3e3aabe13039d",
+  "license": "CC-BY-4.0",
+  "modified": false,
+  "files": {
+    "engram.ttl": {
+      "source": "ontology/engram.ttl",
+      "sha256": "54a2fd65a1e99d62407c880e41327ea19d772f9bd956e273e74ed3fbedabcf6e"
+    },
+    "engram.shacl.ttl": {
+      "source": "shapes/engram.shacl.ttl",
+      "sha256": "8fd88e8ca5bb64bcf7974876f3a8666cc9dca13c904a496258d37bc0fe12b9d5"
+    },
+    "LICENSE-CC-BY-4.0.txt": {
+      "source": "LICENSE-CC-BY-4.0.txt",
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    }
+  }
+}

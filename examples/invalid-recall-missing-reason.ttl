@@ -1,0 +1,20 @@
+@prefix :     <https://w3id.org/grounded-memory/recall/examples/invalid#> .
+@prefix rec:  <https://w3id.org/grounded-memory/recall#> .
+@prefix eng:  <https://kairose-master.github.io/engram-ontology/ns#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# INVALID ON PURPOSE. The only defect is the missing rec:recallReason.
+
+:team a eng:Tenant .
+:policy-v1 a eng:RawEvent ; eng:immutable true ; eng:tenant :team ;
+    eng:content "Refunds are accepted within 30 days. Gift cards are not refundable." .
+:refund-window-memory a eng:Engram ; eng:tenant :team ;
+    eng:strength 0.5 ; eng:status eng:candidate ;
+    prov:wasDerivedFrom :policy-v1 .
+
+:policy-recall a rec:RecallEvent ;
+    rec:recalledSource :policy-v1 ;
+    rec:revisionHash "sha256:795e6b0435ae1d482cc622032adb3c66e6dd6759e6f390d3fa8d6c676a4a754c" ;
+    rec:triggeredAt "2026-12-01T09:00:00Z"^^xsd:dateTime ;
+    rec:affectedEngram :refund-window-memory .

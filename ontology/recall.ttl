@@ -1,0 +1,118 @@
+@prefix rec:     <https://w3id.org/grounded-memory/recall#> .
+@prefix eng:     <https://kairose-master.github.io/engram-ontology/ns#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://w3id.org/grounded-memory/recall> a owl:Ontology ;
+    dcterms:title "Recall Memory extension for the Engram Ontology"@en ;
+    dcterms:description "Describes the recall of a source that agent memories were derived from, the engrams affected, and their reverification. Recall here means withdrawal, as in a product recall; memory lookup is eng:Retrieval."@en ;
+    owl:imports <https://kairose-master.github.io/engram-ontology/ns#> , <http://www.w3.org/ns/prov#> ;
+    owl:versionInfo "0.1.0" ;
+    rdfs:comment "Extends Engram Ontology v0.2.0. The w3id.org namespace IRI is not registered yet, so it does not resolve."@en .
+
+# Classes ---------------------------------------------------------------
+
+rec:RecallEvent a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Recall event"@en ;
+    rdfs:comment "The activity of withdrawing trust from a source revision and marking the engrams derived from it as affected. The source and the engrams are kept."@en .
+
+rec:ReverificationTask a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Reverification task"@en ;
+    rdfs:comment "The activity of checking an affected engram again after a recall. Its rec:recallStatus records how far the check has got or how it ended."@en .
+
+rec:RecallStatus a owl:Class ;
+    rdfs:label "Recall status"@en ;
+    rdfs:comment "Where an engram or reverification task stands in the recall lifecycle. It is separate from eng:status, which keeps its own values."@en .
+
+# Status individuals ----------------------------------------------------
+
+rec:Active a rec:RecallStatus , owl:NamedIndividual ;
+    rdfs:label "active"@en ;
+    rdfs:comment "Not affected by any recall."@en .
+rec:Recalled a rec:RecallStatus , owl:NamedIndividual ;
+    rdfs:label "recalled"@en ;
+    rdfs:comment "Affected by a recall; no reverification has been queued yet."@en .
+rec:PendingReverification a rec:RecallStatus , owl:NamedIndividual ;
+    rdfs:label "pending reverification"@en ;
+    rdfs:comment "Reverification is queued or running."@en .
+rec:ReverifiedActive a rec:RecallStatus , owl:NamedIndividual ;
+    rdfs:label "reverified active"@en ;
+    rdfs:comment "Reverification found that the engram is still supported, so it is back in use."@en .
+rec:RejectedAfterRecall a rec:RecallStatus , owl:NamedIndividual ;
+    rdfs:label "rejected after recall"@en ;
+    rdfs:comment "Reverification found that the engram is no longer supported."@en .
+rec:Superseded a rec:RecallStatus , owl:NamedIndividual ;
+    rdfs:label "superseded"@en ;
+    rdfs:comment "Replaced by a newer engram or task."@en .
+
+# Recall event properties -----------------------------------------------
+
+rec:recalledSource a rdf:Property ;
+    rdfs:label "recalled source"@en ;
+    rdfs:domain rec:RecallEvent ;
+    rdfs:comment "The source that was recalled: a prov:Entity, or an xsd:string identifier when the source is not in the graph. No rdfs:range is declared because one range cannot cover both; the SHACL shape enforces the choice."@en .
+
+rec:revisionHash a owl:DatatypeProperty ;
+    rdfs:label "revision hash"@en ;
+    rdfs:domain rec:RecallEvent ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Hash identifying the source revision that was recalled, for example 'sha256:...'."@en .
+
+rec:recallReason a owl:DatatypeProperty ;
+    rdfs:label "recall reason"@en ;
+    rdfs:domain rec:RecallEvent ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Why the source was recalled."@en .
+
+rec:triggeredAt a owl:DatatypeProperty ;
+    rdfs:label "triggered at"@en ;
+    rdfs:domain rec:RecallEvent ;
+    rdfs:range xsd:dateTime ;
+    rdfs:comment "When the recall was triggered."@en .
+
+rec:idempotencyKey a owl:DatatypeProperty ;
+    rdfs:label "idempotency key"@en ;
+    rdfs:domain rec:RecallEvent ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Key that lets a store recognise a repeated delivery of the same recall. Enforcing uniqueness is the store's responsibility."@en .
+
+rec:affectedEngram a owl:ObjectProperty ;
+    rdfs:label "affected engram"@en ;
+    rdfs:domain rec:RecallEvent ;
+    rdfs:range eng:Engram ;
+    rdfs:comment "An engram derived from the recalled source."@en .
+
+rec:queuesReverification a owl:ObjectProperty ;
+    rdfs:label "queues reverification"@en ;
+    rdfs:domain rec:RecallEvent ;
+    rdfs:range rec:ReverificationTask ;
+    rdfs:comment "A reverification task created by this recall."@en .
+
+# Status and reverification properties ----------------------------------
+
+rec:recallStatus a owl:ObjectProperty ;
+    rdfs:label "recall status"@en ;
+    rdfs:range rec:RecallStatus ;
+    rdfs:comment "The recall lifecycle status of a reverification task or engram."@en .
+
+rec:verifiesEngram a owl:ObjectProperty ;
+    rdfs:label "verifies engram"@en ;
+    rdfs:domain rec:ReverificationTask ;
+    rdfs:range eng:Engram ;
+    rdfs:comment "The engram that the task checks again."@en .
+
+rec:resultingRejectedClaim a owl:ObjectProperty ;
+    rdfs:label "resulting rejected claim"@en ;
+    rdfs:range eng:RejectedClaim ;
+    rdfs:comment "The rejected claim recorded when reverification fails. It is a new node: eng:RejectedClaim is disjoint with eng:Engram."@en .
+
+rec:resultingMigration a owl:ObjectProperty ;
+    rdfs:label "resulting migration"@en ;
+    rdfs:range eng:LazyMigration ;
+    rdfs:comment "A concept migration that followed from the recall. Engram Ontology v0.2.0 models concept migrations as eng:LazyMigration."@en .
