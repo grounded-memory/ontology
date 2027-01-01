@@ -77,3 +77,7 @@ Run the tests with `pytest -q`.
 `vendor/engram-ontology/UPSTREAM.json` records the repository, version `0.2.0`, commit and SHA-256 of each vendored file, and the tests check the hashes. Upstream has no `v0.2.0` tag, so the commit is the reference. To update, copy the files again and change the version, commit and hashes together.
 
 The vendored ontology and shapes are by Kairose-master and contributors, licensed under [CC BY 4.0](vendor/engram-ontology/LICENSE-CC-BY-4.0.txt).
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
